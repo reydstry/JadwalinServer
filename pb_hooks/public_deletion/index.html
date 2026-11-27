@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hapus akun Jadwalin</title>
+  <link rel="stylesheet" href="/hapus-akun/style.css">
+  <script src="/hapus-akun/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header><p class="brand">Jadwalin</p><h1>Hapus akun Jadwalin</h1>
+    <p>Ajukan penghapusan akun dan jadwal Anda di sini, tanpa memasang aplikasi.</p>
+  </header>
+  <section aria-labelledby="consequences-title">
+    <h2 id="consequences-title">Sebelum melanjutkan</h2>
+    <ul>
+      <li>Akun, jadwal, kode pemulihan, serta data sinkronisasi di layanan utama akan dihapus.</li>
+      <li>Permintaan diproses otomatis dalam satu menit saat layanan tersedia. Penghapusan tidak dapat dibatalkan.</li>
+      <li>Jadwal lokal dan perubahan yang belum terkirim di perangkat dibersihkan saat aplikasi tersambung kembali dan mengetahui penghapusan.</li>
+      <li>Penanda minimal berupa hash ID akun, ID permintaan, dan waktu penghapusan disimpan permanen untuk mencegah data lama muncul kembali. Penanda ini tidak berisi email atau jadwal.</li>
+    </ul>
+  </section>
+  <section class="panel" aria-label="Permintaan penghapusan">
+    <p id="message" role="status" aria-live="polite" tabindex="-1"></p>
+    <noscript>Aktifkan JavaScript untuk mengajukan permintaan melalui halaman ini.</noscript>
+    <form id="login-form">
+      <h2>Verifikasi akun Anda</h2>
+      <p>Masuk dengan akun Jadwalin yang ingin Anda hapus.</p>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required maxlength="254">
+      <label for="password">Kata sandi</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button id="login-submit" type="submit">Masuk untuk melanjutkan</button>
+      <button id="forgot-password" type="button" class="secondary">Lupa kata sandi?</button>
+    </form>
+    <div id="recovery-panel" hidden>
+      <h2>Pulihkan kata sandi</h2>
+      <form id="recovery-email-form">
+        <label for="recovery-email">Email akun Jadwalin</label>
+        <input id="recovery-email" name="email" type="email" autocomplete="username" required maxlength="254">
+        <button id="request-code" type="submit">Kirim kode pemulihan</button>
+      </form>
+      <form id="recovery-code-form" hidden>
+        <p>Kode berlaku lima menit. Periksa kotak masuk dan folder spam Anda.</p>
+        <label for="recovery-code">Kode enam digit</label>
+        <input id="recovery-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <button id="verify-code" type="submit">Verifikasi kode</button>
+        <button id="resend-code" type="button" class="secondary">Kirim ulang kode</button>
+      </form>
+      <form id="recovery-password-form" hidden>
+        <label for="new-password">Kata sandi baru (minimal delapan karakter)</label>
+        <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="confirm-password">Ulangi kata sandi baru</label>
+        <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+        <button id="reset-password" type="submit">Simpan kata sandi baru</button>
+      </form>
+      <button id="back-login" type="button" class="secondary">Kembali ke login</button>
+    </div>
+    <div id="account-panel" hidden>
+      <h2>Akun terverifikasi</h2><p id="account-email"></p>
+      <p id="request-status" role="status" aria-live="polite"></p>
+      <button id="request-delete" type="button" class="danger">Ajukan penghapusan akun</button>
+      <button id="refresh-status" type="button" class="secondary">Periksa status</button>
+      <button id="logout" type="button" class="secondary">Keluar dari halaman ini</button>
+    </div>
+    <div id="deleted-panel" hidden><h2>Akun telah dihapus</h2><p>Akun dan data pada layanan utama telah dihapus. Perangkat lain membersihkan data lokal ketika tersambung kembali dan mengetahui penghapusan.</p></div>
+  </section>
+  <dialog id="confirmation" aria-labelledby="confirmation-title">
+    <h2 id="confirmation-title">Ajukan penghapusan akun?</h2>
+    <p>Akun dan jadwal Anda akan dihapus otomatis dalam satu menit saat layanan tersedia. Perubahan yang belum terkirim juga akan dibersihkan dari perangkat saat penghapusan diketahui.</p>
+    <p>Penghapusan tidak dapat dibatalkan. Penanda teknis minimal tetap disimpan permanen seperti dijelaskan di atas.</p>
+    <button id="cancel-delete" type="button" class="secondary">Batal</button>
+    <button id="confirm-delete" type="button" class="danger">Kirim permintaan penghapusan</button>
+  </dialog>
+<p><a href="/kebijakan-privasi">Kebijakan privasi Jadwalin</a></p>
+</main>
+</body>
+</html>

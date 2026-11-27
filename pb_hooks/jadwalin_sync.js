@@ -1,4 +1,4 @@
-function find(app, collection, filter, params) {
+﻿function find(app, collection, filter, params) {
   return app.findRecordsByFilter(collection, filter, "", 1, 0, params)[0];
 }
 
@@ -17,6 +17,7 @@ function flat(row, course) {
 exports.pull = (e) => {
   const items = {};
   e.app.runInTransaction((app) => {
+    require(__hooks + "/jadwalin_account_deletion.js").assertActive(app, e.auth.id);
     const rows = app.findRecordsByFilter("jadwal", "mata_kuliah.user = {:owner}", "", 0, 0, {owner: e.auth.id});
     for (const row of rows) {
       const course = app.findRecordById("mata_kuliah", row.getString("mata_kuliah"));
@@ -36,6 +37,7 @@ exports.push = (e) => {
   let outcome;
   let item = null;
   e.app.runInTransaction((app) => {
+    require(__hooks + "/jadwalin_account_deletion.js").assertActive(app, owner);
     const receipt = find(app, "jadwalin_sync_receipts", "owner = {:owner} && operation = {:operation}", {owner, operation: body.op});
     if (receipt) {
       if (receipt.getString("payload") !== payload) throw new BadRequestError("Identitas operasi telah digunakan.");
@@ -87,3 +89,4 @@ exports.deleted = (e) => {
     e.next();
   });
 };
+

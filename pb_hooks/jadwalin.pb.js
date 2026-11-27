@@ -1,4 +1,4 @@
-routerAdd("POST", "/api/jadwalin/auth/request-code", (e) => {
+﻿routerAdd("POST", "/api/jadwalin/auth/request-code", (e) => {
   return require(__hooks + "/jadwalin_auth.js").requestCode(e);
 }, $apis.bodyLimit(4096));
 
@@ -47,3 +47,29 @@ routerAdd("POST", "/api/jadwalin/sync", (e) => {
 onRecordDelete((e) => {
   return require(__hooks + "/jadwalin_sync.js").deleted(e);
 }, "jadwal");
+
+routerAdd("GET", "/api/jadwalin/account/deletion-request", (e) => {
+  return require(__hooks + "/jadwalin_account.js").read(e);
+}, $apis.requireAuth("users"));
+routerAdd("POST", "/api/jadwalin/account/deletion-request", (e) => {
+  return require(__hooks + "/jadwalin_account.js").submit(e);
+}, $apis.requireAuth("users"), $apis.bodyLimit(1024));
+
+// A pending request is eligible on the next minute tick; failed transactions retry.
+cronAdd("jadwalin_account_deletion", "* * * * *", () => {
+  require(__hooks + "/jadwalin_account_deletion.js").processPending($app);
+});
+routerAdd("POST", "/api/jadwalin/account/deletion-state", (e) => {
+  return require(__hooks + "/jadwalin_account_deletion.js").state(e);
+}, $apis.bodyLimit(1024));
+
+onRecordCreateRequest((e) => {
+  e.app.runInTransaction((app) => {
+    if (require(__hooks + "/jadwalin_account_deletion.js").isDeleted(app, e.record.id)) {
+      throw new BadRequestError("Identitas akun telah dihapus dan tidak dapat digunakan kembali.");
+    }
+    e.app = app;
+    e.next();
+  });
+}, "users");
+

@@ -1,4 +1,4 @@
-function fail(code, message) {
+﻿function fail(code, message) {
   throw new BadRequestError(message, {
     reason: new ValidationError(code, message),
   });
@@ -40,6 +40,7 @@ exports.save = (e, editing, forcedId) => {
   const owner = e.auth.id;
   let result;
   e.app.runInTransaction((app) => {
+    require(__hooks + "/jadwalin_account_deletion.js").assertActive(app, e.auth.id);
     const schedule = editing
       ? app.findRecordById("jadwal", e.request.pathValue("id"))
       : new Record(app.findCollectionByNameOrId("jadwal"));
@@ -75,6 +76,7 @@ exports.save = (e, editing, forcedId) => {
 
 exports.remove = (e) => {
   e.app.runInTransaction((app) => {
+    require(__hooks + "/jadwalin_account_deletion.js").assertActive(app, e.auth.id);
     const schedule = app.findRecordById("jadwal", e.request.pathValue("id"));
     const course = ownCourse(app, schedule, e.auth.id);
     app.delete(schedule);
@@ -89,6 +91,7 @@ exports.remove = (e) => {
 exports.validateRequest = (e) => {
   if (!e.auth) throw new UnauthorizedError();
   e.app.runInTransaction((app) => {
+    require(__hooks + "/jadwalin_account_deletion.js").assertActive(app, e.auth.id);
     e.app = app;
     const tombstones = app.findRecordsByFilter("jadwalin_sync_deleted", "entity = {:id}", "", 1, 0, {id: e.record.id});
     if (tombstones.length) fail("schedule_deleted", "Jadwal sudah dihapus.");
@@ -96,3 +99,4 @@ exports.validateRequest = (e) => {
     e.next();
   });
 };
+
